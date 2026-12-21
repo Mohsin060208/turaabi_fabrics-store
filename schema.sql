@@ -218,7 +218,7 @@ where b.slug = 'hijab-heaven'
 -- ---------- Starter data: Turaabi Fabrics ----------
 -- 1) On a brand-new database the brand row is created. It is never overwritten or refilled on re-runs.
 insert into brands(slug, name, slogan, whatsapp, phone, address, about_title, about_text, footer_text, restock_note, perks)
-values ('turaabi', 'Turaabi Fabrics', 'Premium Fabrics for Elegant You', '923356317319', '0335 6317319',
+values ('turaabi', 'Turaabi Fabrics', 'Premium Fabrics for Elegant You', '923206648419', '0320 6648419',
         E'House # 440, Ali Street, Block C, Millat Town, Faisalabad',
         'More Than Fabric',
         'Turaabi Fabrics brings you premium unstitched suits with fresh, unique prints for every occasion. Same fabric, different stories – yours.',
