@@ -179,17 +179,19 @@ update brands set
 where slug = 'malabis' and not exists (select 1 from brands where slug = 'zunyl');
 
 -- 2) On a brand-new database the brand row is created. It is never overwritten or refilled on re-runs.
-insert into brands(slug, name, slogan, whatsapp, phone, address, about_title, about_text, footer_text, restock_note, perks)
+insert into brands(slug, name, slogan, whatsapp, phone, address, about_title, about_text, footer_text, restock_note, delivery_charge, free_delivery_min, perks)
 values ('zunyl', 'ZUNYL by Basher', 'Fabrics that speak your style', '923356317319', '0335 6317319',
         E'House # 46, Street # 3, Block I\nNear Red Wood Girls Campus\nNew City Phase 2, Wah Cantt',
         'More Than Fabric',
         'ZUNYL by Basher brings you premium unstitched suits with fresh, unique prints for every occasion. Same fabric, different stories – yours.',
-        'QUALITY | COMFORT | ELEGANCE', 'Usually ready in 5–7 days',
+        'QUALITY | COMFORT | ELEGANCE', 'Usually ready in 5–7 days', 300, 5000,
         array['Premium Quality','Latest Designs','Affordable Prices','Because You Deserve The Best'])
 on conflict (slug) do nothing;
 
--- only the newest field gets a default on an existing brand (other empty fields can be filled in the admin app)
+-- only the newest fields get defaults on an existing brand (other empty fields can be filled in the admin app)
 update brands set restock_note = 'Usually ready in 5–7 days' where slug = 'zunyl' and restock_note is null;
+update brands set delivery_charge = 300 where slug = 'zunyl' and delivery_charge is null;
+update brands set free_delivery_min = 5000 where slug = 'zunyl' and free_delivery_min is null;
 
 -- categories that exist from an older version without a brand belong to ZUNYL
 update categories set brand_id = (select id from brands where slug = 'zunyl') where brand_id is null;
@@ -206,8 +208,6 @@ from brands b,
      ) as v(name, name_ur, tagline, sort)
 where b.slug = 'zunyl'
   and not exists (select 1 from categories c where c.brand_id = b.id);
-
-alter table categories alter column brand_id set not null;
 
 -- ---------- Starter data: Hijab Heaven (second brand) ----------
 insert into brands(slug, name, slogan, whatsapp, phone, about_title, about_text, footer_text,
@@ -232,9 +232,8 @@ from brands b,
      (values ('Hijabs', 1), ('Naqabs', 2), ('Gift Boxes', 3), ('Accessories', 4)) as v(name, sort)
 where b.slug = 'hijab-heaven'
   and not exists (select 1 from categories c where c.brand_id = b.id);
-  
--- ---------- Starter data: Turaabi Fabrics ----------
--- 1) On a brand-new database the brand row is created. It is never overwritten or refilled on re-runs.
+
+-- ---------- Starter data: Turaabi Fabrics (third brand) ----------
 insert into brands(slug, name, slogan, whatsapp, phone, address, about_title, about_text, footer_text, restock_note, delivery_charge, free_delivery_min, perks)
 values ('turaabi', 'Turaabi Fabrics', 'Premium Fabrics for Elegant You', '923206648419', '0320 6648419',
         E'House # 440, Ali Street, Block C, Millat Town, Faisalabad',
@@ -244,13 +243,9 @@ values ('turaabi', 'Turaabi Fabrics', 'Premium Fabrics for Elegant You', '923206
         array['Premium Quality','Latest Designs','Affordable Prices','Because You Deserve The Best'])
 on conflict (slug) do nothing;
 
--- only the newest fields get defaults on an existing brand (other empty fields can be filled in the admin app)
 update brands set restock_note = 'Usually ready in 5–7 days' where slug = 'turaabi' and restock_note is null;
 update brands set delivery_charge = 300 where slug = 'turaabi' and delivery_charge is null;
 update brands set free_delivery_min = 5000 where slug = 'turaabi' and free_delivery_min is null;
-
--- categories that exist from an older version without a brand belong to turaabi
-update categories set brand_id = (select id from brands where slug = 'turaabi') where brand_id is null;
 
 insert into categories(brand_id, name, name_ur, tagline, sort)
 select b.id, v.name, v.name_ur, v.tagline, v.sort
@@ -266,4 +261,3 @@ where b.slug = 'turaabi'
   and not exists (select 1 from categories c where c.brand_id = b.id);
 
 alter table categories alter column brand_id set not null;
-
